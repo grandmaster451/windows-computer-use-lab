@@ -1,0 +1,55 @@
+query_id,query,reported,retrieved
+pr1,"is:pr ""computer use""",53,53
+pr10,"is:pr ""computer-use"" ""Windows"" in:title,body",6,6
+pr11,"is:pr ""computer-use"" ""cleanup"" in:title,body",6,6
+pr12,"is:pr ""turn-ended"" in:title,body",12,12
+pr13,"is:pr ""node_repl"" ""hook"" in:title,body",1,1
+pr14,"is:pr ""Computer Use"" ""stop"" in:title,body",6,6
+pr15,"is:pr ""computer"" ""use"" ""Windows"" ""mouse"" in:title,body",0,0
+pr16,"is:pr ""cua"" ""windows"" in:title,body",2,2
+pr17,"is:pr ""windows"" ""cursor"" ""overlay"" in:title,body",2,2
+pr18,"is:pr ""windows"" ""overlay"" ""computer"" in:title,body",0,0
+pr19,"is:pr ""Computer Use"" ""release"" in:title,body",2,2
+pr2,"is:pr ""cua_repl""",11,11
+pr20,"is:pr ""Computer Use"" ""capture"" in:title,body",6,6
+pr21,"is:pr ""Computer Use"" ""background"" in:title,body",2,2
+pr3,"is:pr ""codex-computer-use""",7,7
+pr4,"is:pr ""skydive""",0,0
+pr5,"is:pr ""cursor overlay""",7,7
+pr6,"is:pr ""computer_use"" in:title,body",4,4
+pr7,"is:pr ""computer use"" ""Windows"" in:comments",2,2
+pr8,"is:pr ""turn_ended"" in:title,body",1,1
+pr9,"is:pr ""computer-use"" ""overlay"" in:title,body",0,0
+term1,"is:issue ""codex-computer-use"" ""lag"" in:title,body",36,36
+term10,"is:issue ""computer use"" ""Windows"" ""mouse"" in:title,body",165,165
+term11,"is:issue ""computer use"" ""windows"" ""overlay"" in:title,body",71,71
+term12,"is:issue ""computer use"" ""windows"" ""focus"" in:title,body",268,268
+term13,"is:issue ""Windows"" ""turn_ended"" in:title,body",5,5
+term14,"is:issue ""Windows"" ""computer use"" ""cursor"" in:title,body",141,141
+term15,"is:issue ""Windows"" ""computer use"" ""background"" in:title,body",589,589
+term16,"is:issue ""Windows"" ""computer use"" ""keyboard"" in:title,body",189,189
+term17,"is:issue ""Windows"" ""computer use"" ""release"" in:title,body",572,572
+term18,"is:issue ""Windows"" ""computer use"" ""idle"" in:title,body",169,169
+term19,"is:issue ""Windows"" ""computer use"" ""slowdown"" in:title,body",21,21
+term2,"is:issue ""codex-computer-use"" ""stutter"" in:title,body",10,10
+term20,"is:issue ""Windows"" ""computer use"" ""CPU"" in:title,body",254,254
+term21,"is:issue ""Windows"" ""computer use"" ""DWM"" in:title,body",18,18
+term22,"is:issue ""Windows"" ""computer use"" ""polling"" in:title,body",35,35
+term23,"is:issue ""Windows"" ""computer use"" ""freeze"" in:title,body",69,69
+term24,"is:issue ""Windows"" ""computer use"" ""scroll"" in:title,body",93,93
+term3,"is:issue ""codex-computer-use"" ""mouse"" in:title,body",121,121
+term4,"is:issue ""codex-computer-use"" ""overlay"" in:title,body",63,63
+term5,"is:issue ""codex-computer-use"" ""capture"" ""border"" in:title,body",19,19
+term6,"is:issue ""codex-computer-use"" ""turn_ended"" in:title,body",3,3
+term7,"is:issue ""computer use"" ""Windows"" ""polling rate"" in:title,body",3,3
+term8,"is:issue ""computer use"" ""Windows"" ""stutter"" in:title,body",19,19
+term9,"is:issue ""computer use"" ""Windows"" ""lag"" in:title,body",42,42
+title1,"is:issue ""computer use"" in:title",1260,1000
+title1b,"is:issue ""computer use"" in:title created:>=2026-10-31",276,276
+title2,"is:issue ""computer_use"" in:title",1,1
+title3,"is:issue ""cua_repl"" in:title",40,40
+title4,"is:issue ""skydive"" in:title",124,124
+title5,"is:issue ""codex-computer-use"" in:title",235,235
+title6,"is:issue ""sky"" ""windows"" in:title",53,53
+title7,"is:issue ""computer"" ""use"" ""windows"" in:title",642,642
+title8,"is:issue ""cursor"" ""windows"" in:title",48,48

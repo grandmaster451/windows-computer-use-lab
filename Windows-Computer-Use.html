@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Windows Computer Use · 100 days of reports | @grandmaster451</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101216;--ink:#f6f7fb;--sub:#b7becb;--rule:#343943;--blue:#adbcff;--hot:#ff976d;--cool:#69e3c7;--mono:Consolas,monospace}
+body{margin:0;background:#08090c;color:var(--ink);font:16px/1.46 "Segoe UI",Arial,sans-serif}
+article{max-width:1020px;background:var(--bg);margin:24px auto;padding:46px 56px;overflow-wrap:break-word}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-weight:650;line-height:1.12;letter-spacing:-.035em}
+h1{font-size:clamp(37px,4.6vw,54px)}
+h2{font-size:25px;margin-bottom:9px}
+h3{font-size:19px;margin-bottom:6px}
+p{color:var(--sub)}
+p+ p{margin-top:8px}
+a{color:var(--blue);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover,a:focus-visible{color:var(--ink)}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;font:14px/1.4 var(--mono);color:var(--sub)}
+header{padding-bottom:16px;border-bottom:1px solid var(--rule);margin-bottom:34px}
+header strong,.label{font:700 13px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+header strong::before{content:"";display:inline-block;width:9px;height:9px;background:var(--blue);margin-right:12px}
+footer{margin-top:30px;padding-top:15px;border-top:1px solid var(--rule);font-size:13px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center}
+.hero h1{font-size:clamp(72px,9.3vw,112px);line-height:.94;letter-spacing:-.07em;white-space:nowrap}
+.hero h1 span{color:var(--blue);font-size:.49em;letter-spacing:-.051em}
+.hero h1 small{display:block;font:16px/1.45 var(--mono);color:var(--sub);letter-spacing:0;margin:9px 0 0 4px}
+.hero h2{font-size:clamp(25px,3vw,34px);max-width:480px}
+.lead{font-size:19px;line-height:1.4;max-width:840px;margin-top:14px}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);margin:36px 0 30px}
+.event{position:relative;border-top:1px solid #50586b;padding:15px 14px 0 0;color:var(--sub);font-size:14px;line-height:1.38}
+.event::before{content:"";position:absolute;left:0;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.event:last-child::before{background:var(--hot);box-shadow:0 0 0 5px #ff976d20}
+.event:last-child{padding-right:0}
+.event strong{display:block;color:var(--ink);font:700 15px/1.35 var(--mono);margin-bottom:6px}
+.event:last-child strong{color:var(--hot)}
+.panel{margin:30px 0 0;padding-top:23px;border-top:1px solid var(--rule)}
+.measure{padding:26px 30px;background:linear-gradient(118deg,#1c2029,#171b22);border:1px solid #303644;border-radius:14px}
+.small,figcaption{font-size:14px;line-height:1.4}
+.chart{margin:20px 0 16px}
+.bar{display:grid;grid-template-columns:105px 1fr 120px;gap:16px;align-items:center;--tone:var(--hot)}
+.low{--tone:var(--cool)}
+.bar strong{font-size:21px;font-variant-numeric:tabular-nums}
+.bar small{display:block;color:var(--sub);font:13px/1.4 var(--mono)}
+.track{position:relative;background:#303642;height:30px;isolation:isolate}
+.track::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#ffffff40 calc(25% - 1px) 25%);z-index:1}
+.fill{height:100%;background:var(--tone);width:var(--value)}
+.num{font-size:40px;font-weight:650;letter-spacing:-.055em;text-align:right;color:var(--tone);font-variant-numeric:tabular-nums}
+figcaption{margin-top:12px;color:var(--sub);display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:27px}
+.comp>div{padding-top:15px;border-top:2px solid #59637b}
+.comp p,.row p{font-size:15px}
+.note{margin-top:26px;display:flex;align-items:center;gap:26px;border-left:3px solid var(--blue);padding-left:18px}
+.note strong{color:var(--ink)}
+.diff{white-space:nowrap;font-size:clamp(32px,4vw,44px);letter-spacing:-.055em;line-height:1;font-weight:650}
+.diff b{color:var(--cool);font-weight:inherit}
+.diff span{color:var(--sub);font-weight:400}
+.row{display:grid;grid-template-columns:184px 1fr;gap:24px;padding:15px 0;border-top:1px solid var(--rule)}
+.row h3{font-size:17px;letter-spacing:-.025em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:14px 0;font-size:15px}
+th,td{text-align:right;padding:10px 9px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{font:14px/1.3 var(--mono);color:var(--sub)}
+td:first-child,th:first-child{padding-left:0;text-align:left}
+td:last-child,th:last-child{padding-right:0}
+tbody tr:first-child td:nth-child(2){color:var(--hot)}
+tbody tr:not(:first-child) td:nth-child(2){color:var(--cool)}
+td:nth-child(2){font-weight:650;font-size:20px}
+details{margin-top:17px;border-top:1px solid var(--rule);padding-top:11px}
+summary{cursor:pointer;color:var(--blue);font-weight:600}
+details p{margin-top:10px}
+@media screen and (max-width:820px){
+article{padding:32px 26px;margin:0 auto}article+article{border-top:10px solid #08090c}
+.hero{gap:18px}.hero h1{font-size:72px}
+header,footer{flex-wrap:wrap;gap:8px}
+.strip{grid-template-columns:repeat(3,1fr);row-gap:22px}
+}
+@media screen and (max-width:620px){
+article{padding:28px 20px 34px}header{margin-bottom:25px}
+.hero,.comp,.row,figcaption{grid-template-columns:1fr;gap:14px}
+figcaption{gap:5px}
+.lead{font-size:17px}.strip{display:block;margin:25px 0}
+.event{border:0;border-left:1px solid #5a6072;padding:0 0 14px 19px;font-size:15px}
+.event::before{top:5px;left:-5px}.event:last-child{padding-bottom:0}
+.event strong{margin-bottom:2px}
+.measure{padding:20px 16px}
+.bar{grid-template-columns:74px 1fr 78px;gap:9px}
+.bar strong{font-size:17px}.bar small{font-size:11px}.num{font-size:26px}
+.track{height:22px}.note{align-items:flex-start;flex-direction:column;gap:9px}
+td,th{font-size:12px;padding:9px 4px}td:nth-child(2){font-size:15px}
+.row{gap:2px}
+}
+@page{size:A4;margin:0}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{background:var(--bg);font-size:10.7pt;line-height:1.36}
+article{width:210mm;min-height:296.8mm;padding:13mm 15mm 11mm;margin:0;break-after:page;display:flex;flex-direction:column}
+article:last-child{break-after:auto}
+header{margin-bottom:27px;padding-bottom:12px}header,footer,.small,figcaption,.event{font-size:9.6pt}
+header strong,.label{font-size:9pt}footer{margin-top:auto;padding-top:12px}
+h1{font-size:31pt}h2{font-size:17pt}h3{font-size:12.5pt}
+.hero{gap:30px}.hero h1{font-size:68pt}.hero h2{font-size:20.5pt}.hero h1 small{font-size:10.5pt}
+.lead{font-size:13pt;line-height:1.35}
+.strip{margin:32px 0 26px}.event{padding-right:11px}.event strong{font-size:10.4pt}
+.measure{padding:22px 22px}.panel{margin-top:21px;padding-top:17px}
+.chart{margin:13px 0}.bar{grid-template-columns:90px 1fr 94px}.track{height:23px}
+.bar strong{font-size:14pt}.bar small{font-size:9pt}.num{font-size:25pt}
+.comp{margin-top:26px;gap:24px}.comp p,.row p,table{font-size:10.4pt}
+.row{padding:12px 0;grid-template-columns:145px 1fr;gap:17px}
+.row h3{font-size:12pt}.note{margin:28px 0 19px;gap:20px}.diff{font-size:27pt}
+details{display:none}
+}
+</style>
+<body>
+<article>
+<header><strong>Windows Computer Use</strong><span>28 December 2026 · <a href="https://github.com/grandmaster451">@grandmaster451</a></span></header>
+<div class="hero">
+<h1>100 <span>days</span><small>since my first report</small></h1>
+<div><h2>Desktop control still stutters at 1000 Hz</h2><p>My report about the lingering control banner remains open. The separate pointer stutter report has been open for <strong>61 days</strong>. I reproduced that stutter on December 28.</p></div>
+</div>
+<div class="strip" aria-label="Timeline of reports">
+<div class="event"><strong>19 Sep</strong>I reported the <a href="https://github.com/openai/codex/issues/46675">stuck banner</a> and <a href="https://github.com/openai/codex/issues/46675#issuecomment-6241069611">retested on 17&nbsp;Oct</a>.</div>
+<div class="event"><strong>28 Oct</strong>Another user reported 1000 Hz stutter in <a href="https://github.com/openai/codex/issues/57722">#57722</a>.</div>
+<div class="event"><strong>31 Oct</strong>I reported <a href="https://github.com/openai/codex/issues/56941#issuecomment-6537097795">lag across Windows</a> in #56941.</div>
+<div class="event"><strong>15 Dec</strong><a href="https://github.com/openai/codex/issues/56941#issuecomment-7726525110">I saw lag again</a> after Escape on a newer build.</div>
+<div class="event"><strong>28 Dec</strong>Stutter returned as soon as I restored 1000&nbsp;Hz.</div>
+</div>
+<section class="measure">
+<h2>Moving the same mouse at two rates</h2>
+<p class="small">Cursor overlay thread · share of one logical CPU during dense motion</p>
+<figure class="chart">
+<div class="bar"><strong>1000 Hz<small>Stutter</small></strong><div class="track"><div class="fill" style="--value:48.1%"></div></div><span class="num">48.1%</span></div>
+<div class="bar low"><strong>125 Hz<small>Smooth</small></strong><div class="track"><div class="fill" style="--value:8.53%"></div></div><span class="num">8.5%</span></div>
+<figcaption><span>1000 Hz · 791 messages in 973 ms, 468 ms of CPU</span><span>125 Hz · 520 messages in 4,218 ms, 360 ms of CPU</span></figcaption>
+</figure>
+<p>At 1000 Hz the pointer jumped and scrolling felt delayed. The samples cover short movements at different speeds. CPU time cannot establish display latency. <a href="https://github.com/openai/codex/issues/57722#issuecomment-8094747507">Another user</a> saw only partial relief at lower rates.</p>
+<details><summary>How the samples were selected</summary><p>The fixture counted foreground WM_INPUT dispatches. Both visible helper-owned overlays had to share an owner and thread across successive polls. The comparison includes 90–150 ms intervals with at least 60% of the configured event rate. The measured rates were 813 and 123 messages/s. There were nine and 39 qualifying intervals.</p></details>
+</section>
+<div class="comp">
+<div><h3>Control can start before a click</h3><p>Reading the active window produced no overlays. Activating it again opened two, even with zero mouse events. The busiest DWM 3D engine averaged 17.4–19.2% in two activation trials and 0.2–0.7% in two read trials.</p></div>
+<div><h3>Activity can outlast the overlay</h3><p>In a 4.48 s gap with no overlays, four polls found one helper. It used 906 ms of CPU over 3,209 ms. In 21 manual-reset trials, all 412 polls beyond two seconds showed zero helpers. Automatic cleanup still needs a separate test.</p></div>
+</div>
+<div class="note"><div class="diff">17,806 <span>→</span> <b>4</b></div><p><strong>Window-order calls in a synthetic replay.</strong> The prototype repaired order only when needed. Both guarded runs still missed timer slots. OpenAI needs to test the native helper with a physical mouse.</p></div>
+<footer><span>Codex Desktop 26.1218.6710.0 · Windows 11 Home 26300.10251</span><span>1 / 2</span></footer>
+</article>
+<article>
+<header><strong>Engineering proposal</strong><span>Windows test kit · <a href="https://github.com/openai/codex/issues/57722">#57722</a></span></header>
+<h1>Draw the cursor once per frame</h1>
+<p class="lead">Keep the latest physical position. Repair window order only when it changes. Keep clicks, scrolling, keyboard input and emergency stop on their own paths.</p>
+<section class="panel">
+<h2>1,000 positions, 180 updates</h2>
+<p>The Win32 prototype displayed the latest synthetic position on each of 180 simulated frame ticks. It repaired two forced order changes, preserved focus and destroyed both windows on stop.</p>
+<table aria-label="Nine-second synthetic replay with 1000 scheduled events per second">
+<thead><tr><th>9-second replay · 1000 Hz</th><th>Order calls</th><th>Over 1 ms*</th><th>Missed slots</th></tr></thead>
+<tbody>
+<tr><td>Raise both windows on every event</td><td>17,806</td><td>598</td><td>97</td></tr>
+<tr><td>Repair order when needed · run 1</td><td>4</td><td>0</td><td>27</td></tr>
+<tr><td>Repair order when needed · run 2</td><td>4</td><td>0</td><td>336</td></tr>
+</tbody>
+</table>
+<p class="small">* Timed operations can contain two calls. Setup is separate. Each replay included two forced inversions. The timer missed slots even with the guard. <a href="https://github.com/openai/codex/issues/57722#issuecomment-8116249106">A separate test by the issue author</a> found smoother motion after skipping redundant calls.</p>
+<details><summary>What broke the first implementation</summary><p>A third window can cover both overlays while their relative order is correct. The test reproduced this case and restored the pair after a known occlusion. A production implementation needs reliable visibility and display-change notifications.</p></details>
+</section>
+<section class="panel">
+<h2>Checks for a candidate build</h2>
+<div class="row"><h3>Motion and focus</h3><p>Use the same mouse at 125, 500 and 1000 Hz. Compare physical motion to visible updates on both displays. Test Alt+Tab, a covering window and changes in display scaling. Verify every click and scroll.</p></div>
+<div class="row"><h3>Release and recovery</h3><p>My <a href="https://github.com/openai/codex/issues/46675#issuecomment-6241407123">October Calculator test</a> released control twice in the same turn (651 and 643 ms). The next capture took 3.16 s. Release after the last verified action and measure the cost of returning. Verify Escape, Stop, capture cleanup and cursor restoration.</p></div>
+<div class="row"><h3>Background input</h3><p>On a separate WPF fixture, 144 text updates and 144 button invocations arrived in order without target activation. WinForms took focus in an earlier test. Check the provider and stop on unexpected focus changes. <a href="https://github.com/openai/codex/issues/61445">#61445</a></p></div>
+</section>
+<div class="note"><div><strong>Windows-CU.zip</strong><p>Test sources, measurements, regression checks and a GitHub index.</p></div><p><strong>Target behavior</strong><br>Smooth motion at 1000 Hz, a visible safety indicator and immediate stop.</p></div>
+<footer><span>Computer Use 26.1218.51550 · Sky 0.8.8 · LAMZU Thorn · 180 / 144 Hz</span><span>2 / 2</span></footer>
+</article>
+</body>
+</html>

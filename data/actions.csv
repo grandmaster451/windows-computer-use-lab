@@ -1,0 +1,12 @@
+run,ms,event,result
+A,0,click,1
+A,25612,click,2
+A,43154,closed,
+B,0,value,A29
+B,20459,click,1
+B,25297,click,2
+B,45674,closed,
+C,0,click,1
+C,18167,click,2
+C,22172,wheel,-2
+C,33330,closed,

@@ -6,6 +6,8 @@ using System.Threading;
 public sealed class CursorFrames : IDisposable
 {
     private long position;
+    private long displayed;
+    private bool hasDisplay;
     private int pending;
     private int stopped;
     private readonly Action<int, int> draw;
@@ -32,13 +34,19 @@ public sealed class CursorFrames : IDisposable
         if (Volatile.Read(ref stopped) != 0 || Interlocked.Exchange(ref pending, 0) == 0)
             return;
         long value = Interlocked.Read(ref position);
+        // A concurrent move can publish its position before setting pending again.
+        if (hasDisplay && value == displayed) return;
         draw((int)(value >> 32), unchecked((int)value));
+        displayed = value;
+        hasDisplay = true;
     }
 
     // A genuine change of visibility, display or window order is a separate event.
     public void OnTopologyChanged()
     {
-        if (Volatile.Read(ref stopped) == 0) repairOrder();
+        if (Volatile.Read(ref stopped) != 0) return;
+        hasDisplay = false;
+        repairOrder();
     }
 
     public void Stop()

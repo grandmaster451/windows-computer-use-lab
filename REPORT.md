@@ -1,5 +1,7 @@
 # Windows Computer Use still lags after 100 days of reports · 1000 Hz reproduction and test kit
 
+[December 29 follow-up on 26.1218.14179.0](FOLLOWUP.md) covers a real close attempt, process lifetime across turn end, cursor transparency, an in-session recovery and message delivery at 1,000 synthetic moves/s. The original December 28 report follows.
+
 I’m [@grandmaster451](https://github.com/grandmaster451) on GitHub. I reported the persistent control overlay on September 19 in #46675 and reproduced it again on October 17. As of December 28, 2026, 100 days later, the issue is still open. I reported system-wide lag on October 31 and again on December 15 in #56941. On December 28, I reproduced pointer stutter at 1000 Hz on the same machine.
 
 The separate report specific to 1000 Hz, #57722, has been open for 61 days since October 28. Another user reproduced it on my current desktop build on December 26. I’m asking for a fix that keeps the original mouse setting and releases control after the last verified UI action.

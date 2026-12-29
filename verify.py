@@ -4,6 +4,7 @@ from collections import defaultdict, Counter
 from pathlib import Path
 from statistics import mean
 from lab.check import check as check_wpf
+from lab.recheck import recheck
 
 HERE = Path(__file__).resolve().parent
 
@@ -109,6 +110,7 @@ def sources():
 
 
 if __name__ == '__main__':
+    recheck(HERE / 'data')
     motion()
     activation()
     pause()

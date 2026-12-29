@@ -7,7 +7,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-sealed class LayerBench : NativeWindow, IDisposable {
+sealed partial class LayerBench : NativeWindow, IDisposable {
     [DllImport("user32.dll",SetLastError=true)] static extern bool SetProcessDpiAwarenessContext(IntPtr ctx);
     [DllImport("user32.dll",SetLastError=true)] static extern bool UpdateLayeredWindow(IntPtr h,IntPtr dst,
         ref Point xy,ref Size size,IntPtr src,ref Point origin,uint key,ref uint blend,uint flags);
@@ -187,6 +187,9 @@ sealed class LayerBench : NativeWindow, IDisposable {
     [STAThread] static void Main(string[] args){
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         if(!SetProcessDpiAwarenessContext(new IntPtr(-4)))throw new Win32Exception();
+#if DISPATCH_TEST
+        if(args.Length==1 && args[0]=="--dispatch"){DispatchCheck();return;}
+#endif
         if(args.Length==1 && args[0]=="--check-order"){
             CheckOrdering();
 #if FRAME_TEST

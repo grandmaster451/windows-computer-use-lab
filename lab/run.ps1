@@ -1,6 +1,12 @@
 param([Parameter(Mandatory=$true)][string]$OutDir,[ValidateRange(30,300)][int]$Seconds=120,[switch]$SelfTest,[switch]$Wpf,
-      [ValidateSet('primary','secondary')][string]$Probe,[switch]$GpuClock,[switch]$Still,[switch]$Pace)
+      [ValidateSet('primary','secondary')][string]$Probe,[switch]$GpuClock,[switch]$Still,[switch]$Pace,
+      [switch]$Tagged)
 $ErrorActionPreference='Stop'
+if ($Tagged) {
+    if ($Probe -or $SelfTest -or $Wpf -or $GpuClock) {throw 'Use -Tagged on its own.'}
+    $Probe='primary'
+    $Still=$Pace=$true
+}
 if ($Probe -and ($SelfTest -or $Wpf)) {throw 'Use a separate run for each test.'}
 if (($Still -or $Pace) -and !$Probe) {throw 'Still and Pace require Probe.'}
 if($GpuClock){$smi=(Get-Command nvidia-smi.exe -CommandType Application -ErrorAction Stop).Source}
@@ -23,6 +29,7 @@ if ($Probe) {
     $extra+=@('/define:MEASURE','/codepage:65001',(Join-Path $PSScriptRoot 'InputProbe.cs'))
     if($Still){$extra+='/define:STILL'}
     if($Pace){$extra+='/define:PACE'}
+    if($Tagged){$extra+=@('/platform:x64','/main:Tagged',(Join-Path $PSScriptRoot 'Tagged.cs'))}
 }
 if ($Wpf) {
     if (!$SelfTest) {throw 'Use -SelfTest with -Wpf'}
@@ -33,6 +40,26 @@ if ($Wpf) {
 }
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe "/out:$exe" (Join-Path $PSScriptRoot $source) @extra
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+if($Tagged){
+    # Explicitly requested interactive test window. Only drive.py generates movement.
+    $python=Get-Command python.exe -CommandType Application | Select-Object -First 1 -ExpandProperty Source
+    $watch=Start-Process -FilePath $python -WindowStyle Hidden -PassThru -ArgumentList @(
+        '-IB',('"{0}"' -f (Join-Path $PSScriptRoot 'cursor.py')),'--record',('"{0}"' -f (Join-Path $dir.FullName 'cursor.csv')),
+        '--seconds',$Seconds)
+    try {
+        $trial=Start-Process -FilePath $exe -ArgumentList @(('"{0}"' -f $dir.FullName),$Seconds) -PassThru
+        try {
+            Write-Output "DesktopLab PID $($trial.Id)"
+            if(!$trial.WaitForExit(($Seconds+5)*1000)) { $trial.Kill(); [void]$trial.WaitForExit(2000); throw 'Fixture timed out' }
+            if($trial.ExitCode){throw 'Tagged fixture failed'}
+            if($watch.HasExited -and $watch.ExitCode){throw 'Cursor observer failed'}
+        } finally { $trial.Dispose() }
+    } finally {
+        if(!$watch.WaitForExit(2000)){ $watch.Kill(); [void]$watch.WaitForExit(2000) }
+        $watch.Dispose()
+    }
+    return
+}
 $sampler=Join-Path $PSScriptRoot 'sample.ps1'
 $clock=$null
 $p=Start-Process -WindowStyle Hidden -FilePath powershell.exe -ArgumentList @('-NoProfile','-NonInteractive','-File',('"{0}"' -f $sampler),($Seconds-4),('"{0}"' -f (Join-Path $dir.FullName 'adapters.txt'))) -RedirectStandardOutput (Join-Path $dir.FullName 'load.csv') -RedirectStandardError (Join-Path $dir.FullName 'errors.txt') -PassThru

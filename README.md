@@ -1,5 +1,15 @@
 # Windows Computer Use · mouse motion and release
 
+**December 29 update · [Stock client tests, cursor recovery and proposed fix](FOLLOWUP.md)**
+
+On Desktop 26.1218.14179.0, Windows reported a visible cursor while the arrow, I-beam and hand drew zero pixels. One guarded scheme reload restored them during control. Two clicks and scrolling still worked. Motion delivery remained slower. Calling `sky.close()` on the live window client raised a TypeError. Both helpers exited after one reset of the owning kernel.
+
+[![Stock client delivery times and a timeline of cursor recovery](pointer-delivery.png)](FOLLOWUP.md)
+
+Run `python -IB lab/cursor.py` for a read-only check. See [recovery limits](FOLLOWUP.md#pointer-recovery) before using either restore option. [Relative event times](data/latency.csv) and [an independent Windows message-loop test](Dispatch.cs) are included.
+
+## December 28 · physical mouse comparison
+
 [Visual report (PDF)](Windows-Computer-Use.pdf) · [Full engineering report](REPORT.md) · [DWM chart](windows-input.png) · [Download source and data](https://github.com/grandmaster451/windows-computer-use-lab/archive/refs/heads/main.zip)
 
 **The pointer stuttered at 1000 Hz, felt smooth at 125 Hz and stuttered again at 1000 Hz.** The cursor overlay thread used 48.1% of one logical CPU during dense motion at 1000 Hz and 8.5% at 125 Hz. These short samples measure CPU time. The visible stutter is a user observation.

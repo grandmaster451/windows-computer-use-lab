@@ -69,6 +69,15 @@ static class FrameTests
 
     public static void Main()
     {
+        int draws = 0;
+        using (var same = new CursorFrames((a,b) => draws++, () => {}, () => {})) {
+            same.Move(0, 0); same.Present();
+            same.Move(0, 0); same.Present();
+            Require(draws == 1, "duplicate presentation");
+            same.OnTopologyChanged();
+            same.Move(0, 0); same.Present();
+            Require(draws == 2, "topology invalidation");
+        }
         int x = 0, y = 0;
         using (var session = new CursorFrames((a, b) => { x = a; y = b; }, () => {}, () => {}))
         {

@@ -6,6 +6,8 @@ On Desktop 26.1218.14179.0, Windows reported a visible cursor while the arrow, I
 
 [![Stock client delivery times and a timeline of cursor recovery](pointer-delivery.png)](FOLLOWUP.md)
 
+At 1,000 synthetic moves/s, **814 of 11,690 matching messages** arrived more than one nominal interval after the call began during control. Only 46 of these sending calls themselves exceeded 1 ms. The [rate comparison](FOLLOWUP.md#when-delivery-takes-longer-than-one-input-interval) also counts unsent slots and unmatched tags separately.
+
 Run `python -IB lab/cursor.py` for a read-only check. See [recovery limits](FOLLOWUP.md#pointer-recovery) before using either restore option. [Relative event times](data/latency.csv) and [an independent Windows message-loop test](Dispatch.cs) are included.
 
 ## December 28 · physical mouse comparison
@@ -38,8 +40,8 @@ For an optional time-based replay, run `verify.ps1 -Replay` on a quiet Windows t
 
 ## What the code implements
 
-* `CursorFrames.cs` publishes only the newest motion position. A single UI thread presents it on a display tick and handles stop and topology changes. Use a fresh instance per session. Stop invalidates queued work, and the release callback runs once. Never put clicks, scroll, keys, safety decisions or stop requests in this motion buffer. The adapter requires a real compositor tick and an independent control path in the product.
-* `FrameTests.cs` checks six input and display combinations, 100,000 concurrent publishes, negative multi-monitor coordinates, pending work at stop and duplicate disposal. At 1000 Hz and 180 Hz, 9,000 synthetic moves yield 1,620 draws across nine simulated seconds. The last sample is delivered at each tick.
+* `CursorFrames.cs` publishes only the newest motion position. A single UI thread presents it on a display tick and handles topology changes. Use a fresh instance per session. Any worker can call `RequestStop()` to discard pending visual work. The UI thread calls `Stop()` to release its resources once. Keep clicks, scroll, keys, safety decisions and stop requests out of the motion buffer. The product needs an independent control path.
+* `FrameTests.cs` checks six input and display combinations, 100,000 concurrent publishes, negative multi-monitor coordinates and duplicate disposal. One test holds a draw open, publishes 1,000 updates and requests cancellation twice before letting the draw finish. It checks for zero new draws or ordering repairs and exactly one release on the UI thread. At 1000 Hz and 180 Hz, 9,000 synthetic moves yield 1,620 draws across nine simulated seconds.
 * `LayerBench.cs` compares repeated topmost calls with a guard. The actual Win32 integration test uses 1,000 synthetic positions, 180 frame ticks, two forced inversions and one release. It makes 180 position updates, four ordering calls and destroys both test windows without activating them. The third-window test confirms that checking only the relative order of the pair can miss an overlapping window. It uses a known test window. The production implementation needs a trustworthy signal for occlusion, display, focus and visibility changes. Never reassert topmost over secure UI.
 * The prototype only addresses the visual update path. The real helper also needs bounded ownership, emergency stop, capture cleanup, restoration of the user's exact cursor and a completion acknowledgement. No tests here install hooks or run a modified helper.
 

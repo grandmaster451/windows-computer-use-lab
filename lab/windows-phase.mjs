@@ -3,6 +3,9 @@
 export async function withWindowsPhase(createClient, signal, interact) {
   signal.throwIfAborted();
   const client = createClient();
+  if (typeof client?.close !== 'function') {
+    throw new TypeError('Windows phase requires a client with close() before input');
+  }
   let interrupt;
   const stopped = new Promise((_, reject) => { interrupt = reject; });
   const onStop = () => interrupt(signal.reason);
@@ -10,8 +13,12 @@ export async function withWindowsPhase(createClient, signal, interact) {
   let actionError;
   let failed = false;
   try {
-    signal.throwIfAborted();
-    return await Promise.race([stopped, interact(client, signal)]);
+    // Register both rejection handlers before an action can cancel and throw synchronously.
+    const action = Promise.resolve().then(() => {
+      signal.throwIfAborted();
+      return interact(client, signal);
+    });
+    return await Promise.race([stopped, action]);
   } catch (error) {
     failed = true;
     actionError = error;

@@ -38,6 +38,11 @@ partial class LayerBench {
             inputWindow=window=Handle;
         }
         void Repair() { raises+=MaintainPair(bottom,top,true); repairs++; }
+        void Fail(Exception error) {
+            failure=error;
+            stop=true;
+            frames.RequestStop();
+        }
         void Paint(int slot,int ignored) {
             if(slot<=painted || slot>Volatile.Read(ref latest))throw new InvalidOperationException("Stale visual");
             if(mode=="pair")raises+=MaintainPair(bottom,top,false);
@@ -72,7 +77,7 @@ partial class LayerBench {
                     owner.inputWindow=Handle;
                     ready.Set();
                     while(!owner.stop)Poll();
-                } catch(Exception e) { owner.failure=e; ready.Set(); }
+                } catch(Exception e) { owner.Fail(e); ready.Set(); }
                 finally { if(Handle!=IntPtr.Zero)DestroyHandle(); }
             }
             protected override void WndProc(ref Message m) {
@@ -134,7 +139,7 @@ partial class LayerBench {
                     waits.Add((clock.ElapsedTicks-start)*1000000/freq);
                 }
                 if(!stop)Send(Finish,0);
-            } catch(Exception ex) { failure=ex; }
+            } catch(Exception ex) { Fail(ex); }
             finally { if(timer!=IntPtr.Zero)CloseHandle(timer); }
         }
         void Pace() {
@@ -145,7 +150,7 @@ partial class LayerBench {
                     if(!stop && paced)QueueDraw();
                     if((Stopwatch.GetTimestamp()-t)*2000<Stopwatch.Frequency)Thread.Sleep(1);
                 }
-            } catch(Exception ex) { failure=ex; }
+            } catch(Exception ex) { Fail(ex); }
         }
         public void Run(int round) {
             var input=new Thread(Produce){IsBackground=true};

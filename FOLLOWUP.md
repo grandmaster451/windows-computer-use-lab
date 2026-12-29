@@ -42,7 +42,9 @@ In a **separate natural turn end**, an independent sampler followed two original
 
 For now, finish the entire UI phase, verify delivery, then close the owning kernel once and verify exit. Keep unrelated work in an independent kernel. In a separate two-click check a marker in a separate Node kernel survived closing the CUA kernel. Bindings inside the closed kernel are lost. A visible pointer or a missing indicator cannot confirm process exit.
 
-**Proposed owner change.** Give the trusted owner an explicit release operation that awaits native acknowledgement, disposes the old client, clears its cached handles and creates a fresh client on the next phase. Keep Stop, cancellation, timeout and owner death independent of the rendering loop. Scope cleanup to the correct session. [Example lifecycle](lab/windows-phase.mjs) and [tests](lab/check-phase.mjs) exercise the installed JS base with an inert transport. They demonstrate close dispatch, repeated phases, stale-client rejection, cancellation and error propagation. Native teardown and recovery from a hung close need host integration.
+**Proposed owner change.** Give the trusted owner an explicit release operation that awaits native acknowledgement, disposes the old client, clears its cached handles and creates a fresh client on the next phase. Keep Stop, cancellation, timeout and owner death independent of the rendering loop. Scope cleanup to the correct session.
+
+The [example lifecycle](lab/windows-phase.mjs) requires a fresh, closable host client before the first action. It refuses a client shaped like the current public window session. Its [tests](lab/check-phase.mjs) exercise the installed JS base with an inert transport. They check two phases, stale-client rejection, cancellation before input, simultaneous Stop and action failure, and delayed or failed close. The caller waits for the transport. A stalled transport still needs a host deadline and a separate recovery path. These tests cannot establish native teardown.
 
 ## Pointer recovery
 
@@ -82,20 +84,42 @@ The table pools **only 1,000/s blocks** by condition. p95 and p99 measure elapse
 * **Coalescing.** Windows normally [combines WM_MOUSEMOVE messages](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-mouseinput). Forcing individual messages recovered every tag but increased tail latency. The missing individual moves do not establish lost USB packets or lost clicks.
 * **Competing explanations.** Cross-machine [single-display Intel Arc evidence](https://github.com/openai/codex/issues/57722#issuecomment-8162915201) makes a specific GPU or dual monitors unnecessary for this symptom. Device firmware, scheduling, other input hooks and GPU effects may still change its severity. The current data do not justify lowering helper priority or changing mouse settings.
 
+### When delivery takes longer than one input interval
+
+At 125 moves/s the nominal interval is 8 ms. At 1,000/s it is 1 ms. In trial A, active delivery p95 was similar at these two rates (1.097 and 1.169 ms). The same delay therefore consumes a much larger fraction of the interval at the higher rate. This offers one explanation for the difference in feel.
+
+| State | Moves/s | Unsent slots | Sent without a distinct match | Matched deliveries over one interval | Of those, SendInput also over |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Active, A | 125 | 0 | 0 | 0 / 500 | 0 |
+| Active, A | 500 | 0 | 7 | 0 / 1,993 | 0 |
+| Before, A–C | 1,000 | 4 | 2 | 2 / 11,994 | 1 |
+| Read only, C | 1,000 | 2 | 3 | 1 / 3,995 | 0 |
+| Active, A–C | 1,000 | 34 | 276 | 814 / 11,690 | 46 |
+| Pointer restored, B–C | 1,000 | 50 | 254 | 645 / 7,696 | 37 |
+| After reset, A–C | 1,000 | 8 | 5 | 5 / 11,987 | 2 |
+
+All three active 1,000/s runs had deliveries over 1 ms. The counts were 357/3,867 in A, 188/3,913 in B and 269/3,910 in C. **In 768 of the 814 cases the sending call returned within 1 ms.** A test that stops its clock when SendInput returns misses these cases. The data cannot locate the delay inside the helper or the OS.
+
+The [recorder](lab/delivery.py) compares elapsed counter ticks against one nominal period, starting at the actual call. Equality is on time. The [offline check](lab/recheck.py) repeats the comparison from [individual intervals](data/latency.csv). Unsent slots reflect scheduling of the producer. A sent tag without its own matching message has unknown delivery time. The interval is a reference for comparing rates. Actual send spacing varies, and exceeding it does not imply a skipped display frame or a lost hardware packet.
+
 ## Candidate for the overlay thread
 
 The [original investigation](https://github.com/openai/codex/issues/57722) describes a synchronous mouse callback sharing a thread with per-move window ordering. A [standalone modification](https://github.com/openai/codex/issues/57722#issuecomment-8096940716) reportedly improved physical movement. Microsoft [recommends prompt handoff from low-level callbacks](https://learn.microsoft.com/en-us/windows/win32/winmsg/lowlevelmouseproc). These observations motivated an independent Win32 test. The production helper's internal call sequence remains uninstrumented here.
 
-[Dispatch.cs](Dispatch.cs) uses synchronous messages to a private test window, two non-activating surfaces, two deliberate ordering faults per phase and separate sequenced control messages. [CursorFrames.cs](CursorFrames.cs) presents the latest position and rejects stale work after Stop. In the paced modes [DwmFlush](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/nf-dwmapi-dwmflush) supplies an approximate presentation clock. Each row pools four three-second phases, with 12,000 offered slots per mode and reversed order within each series.
+[Dispatch.cs](Dispatch.cs) uses synchronous messages to a private test window, two non-activating surfaces, two deliberate ordering faults per phase and separate sequenced control messages. [CursorFrames.cs](CursorFrames.cs) presents the latest position and rejects stale work after Stop. In the paced modes [DwmFlush](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/nf-dwmapi-dwmflush) supplies an approximate presentation clock. Each row pools six three-second phases, with 18,000 offered slots per mode and reversed order within each series.
 
 | Mode | Sent | Draws | Ordering calls | Process CPU | Waits ≥1 ms | p95 per phase |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Re-raise on draw | 11,995 | 11,983 | 23,982 | 5,732 ms | 7 | 91–111 µs |
-| Guard ordering | 11,996 | 11,994 | 16 | 2,342 ms | 1 | 81–84 µs |
-| Guard and pace draws | 11,994 | 2,160 | 16 | 998 ms | 3 | 107–116 µs |
-| Separate input and pace draws | 11,996 | 2,162 | 16 | 1,092 ms | 0 | 120–135 µs |
+| Re-raise on draw | 17,993 | 17,977 | 35,978 | 8,621 ms | 10 | 88–111 µs |
+| Guard ordering | 17,991 | 17,987 | 24 | 3,466 ms | 4 | 78–84 µs |
+| Guard and pace draws | 17,992 | 3,240 | 24 | 1,529 ms | 4 | 107–127 µs |
+| Separate input and pace draws | 17,994 | 3,242 | 24 | 1,528 ms | 1 | 120–135 µs |
 
-All modes delivered 236/236 control messages and four single releases each. The split loop used about 81% less process CPU and eliminated waits of 1 ms or more **in this sample**. Its p95 was higher. Guarding alone gave the lowest p95. Timing here covers synchronous message dispatch, a different metric from the stock-client table. The controls are synthetic and the test installs no input hook. These results justify testing both changes independently in an instrumented Windows build.
+Each mode delivered 354/354 control messages and released once per phase. The split loop used about 82% less process CPU than re-raising on every draw. Its p95 was higher. Guarding alone gave the lowest p95, so I would test it first in an instrumented build. Timing here covers synchronous message dispatch, a different metric from the stock-client table. The controls are synthetic and the test installs no input hook.
+
+The [first two series](https://github.com/grandmaster451/windows-computer-use-lab/blob/9ec494ce293ee9e2ba4af40dcb5d95310140e682/data/dispatch.csv) had zero split-loop waits of 1 ms or more. The [third series](data/dispatch.csv) used the updated cancellation path and recorded one such wait at 1.404 ms. These short runs do not establish a hard latency bound.
+
+**Cancellation under load.** A subsequent [concurrency test](FrameTests.cs) pauses the drawing thread inside its first callback. A different thread publishes 1,000 positions and calls `RequestStop()` twice. After that callback returns, the queued presentation and ordering repair are skipped. The UI thread releases its resources once. A second [Win32 check](LayerBench.cs) verifies that cancellation leaves both test windows alive until the UI thread disposes them. Cancellation cannot interrupt a draw already in progress. A permanently stuck rendering thread still requires independent recovery by the host.
 
 Keep clicks, wheel input, keys, consent, Stop and ownership changes on a separate reliable path. Repair ordering on verified visibility, occlusion, focus or topology changes. Pair adjacency alone can miss a covering window. On release, restore the exact previous cursor resources even on error and discard stale callbacks. Test the next phase in the same kernel and ensure another session survives.
 
@@ -120,4 +144,4 @@ Optional host-side example on the tested package, from PowerShell with Node.js i
 
     $res = (Get-AppxPackage OpenAI.Codex).InstallLocation
     $src = 'app/resources/cua_node/bin/node_modules/@oai/sky/dist/project/cua/sky_js/src'
-    node lab/check-phase.mjs (Join-Path $res "$src/targets/windows/internal/computer_use_client_base.js")
+    node --unhandled-rejections=strict lab/check-phase.mjs (Join-Path $res "$src/targets/windows/internal/computer_use_client_base.js")

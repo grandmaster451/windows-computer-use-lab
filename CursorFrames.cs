@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 
 // One instance per control session. The input thread publishes positions only.
-// The UI thread owns Present, OnTopologyChanged and Stop. Never reuse a stopped instance.
+// Any thread may request cancellation. The UI thread owns Present, OnTopologyChanged and Stop.
 public sealed class CursorFrames : IDisposable
 {
     private long position;
@@ -10,6 +10,7 @@ public sealed class CursorFrames : IDisposable
     private bool hasDisplay;
     private int pending;
     private int stopped;
+    private int released;
     private readonly Action<int, int> draw;
     private readonly Action repairOrder;
     private readonly Action release;
@@ -49,9 +50,17 @@ public sealed class CursorFrames : IDisposable
         repairOrder();
     }
 
+    // Input owners can reject queued work while an in-flight draw is blocked.
+    // The UI thread must still call Stop to dispose its own resources.
+    public void RequestStop()
+    {
+        Interlocked.Exchange(ref stopped, 1);
+    }
+
     public void Stop()
     {
-        if (Interlocked.Exchange(ref stopped, 1) == 0) release();
+        RequestStop();
+        if (Interlocked.Exchange(ref released, 1) == 0) release();
     }
 
     public void Dispose() { Stop(); }

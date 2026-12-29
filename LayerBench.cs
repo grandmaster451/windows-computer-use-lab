@@ -124,6 +124,10 @@ sealed partial class LayerBench : NativeWindow, IDisposable {
                     if(focus==bottom.Handle || focus==top.Handle)throw new InvalidOperationException("Unexpected focus");
                 }
                 frames.Move(origin.X,origin.Y);
+                frames.RequestStop();
+                frames.Present();
+                if(stops!=0 || draws!=180 || top.Handle==IntPtr.Zero || bottom.Handle==IntPtr.Zero)
+                    throw new InvalidOperationException("Cancellation must defer window disposal");
                 frames.Stop();
                 frames.Present();
                 if(draws!=180 || repairs!=4 || stops!=1 || top.Handle!=IntPtr.Zero || bottom.Handle!=IntPtr.Zero)

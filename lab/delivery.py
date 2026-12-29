@@ -81,6 +81,12 @@ def report(folder):
             gaps = [(t - s) * us for s, t in pairwise(ts)]
             if any(x < 0 for x in lag + ping + gaps):
                 raise ValueError("invalid sequence or clock")
+            # Compare integer ticks before rounding. A missing tag has no delivery time.
+            late = [
+                r
+                for r in rows
+                if r["token"] in moves and (moves[r["token"]] - r["before"]) * d["rate"] > frequency
+            ]
             devices = [v for t, v in raw if start <= t < end]
             yield {
                 "phase": phase,
@@ -112,6 +118,10 @@ def report(folder):
                 "move_gap_p99_us": percentile(gaps, 99),
                 "move_gap_max_us": percentile(gaps, 100),
                 "dwm_p99_us": percentile(dwm, 99),
+                "over_period": len(late),
+                "over_period_and_long_send": sum(
+                    (r["after"] - r["before"]) * d["rate"] > frequency for r in late
+                ),
             }
 
 

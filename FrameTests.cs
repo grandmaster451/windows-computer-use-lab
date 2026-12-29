@@ -67,6 +67,47 @@ static class FrameTests
         Require(released == 1, "dispose");
     }
 
+    static void StopDuringDraw()
+    {
+        int draws = 0, repairs = 0, releases = 0, releaseThread = 0;
+        bool timedOut = false;
+        using (var drawing = new ManualResetEvent(false))
+        using (var resume = new ManualResetEvent(false))
+        {
+            var session = new CursorFrames((x, y) => {
+                draws++;
+                drawing.Set();
+                if (!resume.WaitOne(3000)) timedOut = true;
+            }, () => repairs++, () => {
+                releases++;
+                releaseThread = Thread.CurrentThread.ManagedThreadId;
+            });
+            var ui = new Thread(() => {
+                session.Present();
+                session.Present(); // A queued tick can run before the UI processes Stop.
+                session.OnTopologyChanged();
+                session.Stop();
+                session.Dispose();
+            }) { IsBackground = true };
+            session.Move(0, 0);
+            ui.Start();
+            try {
+                Require(drawing.WaitOne(2000), "draw did not start");
+                for (int i = 1; i <= 1000; i++) session.Move(i, -i);
+                session.RequestStop();
+                session.RequestStop();
+                session.Move(1001, 0);
+                Require(releases == 0, "cross-thread UI cleanup");
+            } finally {
+                resume.Set();
+                Require(ui.Join(3000), "renderer failed to exit");
+            }
+            Require(!timedOut && draws == 1 && repairs == 0, "work after cancellation");
+            Require(releases == 1 && releaseThread == ui.ManagedThreadId, "release owner");
+        }
+        Console.WriteLine("Blocked draw | queued motion discarded | one UI release");
+    }
+
     public static void Main()
     {
         int draws = 0;
@@ -89,5 +130,6 @@ static class FrameTests
         foreach (int hz in new[] {125, 500, 1000})
             foreach (int display in new[] {144, 180}) Replay(hz, display);
         ConcurrentMoves();
+        StopDuringDraw();
     }
 }

@@ -1,6 +1,6 @@
 """Recompute December 29 results from the exported, relative measurements."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import pairwise
 
 from .delivery import percentile, read
@@ -31,6 +31,13 @@ def summarize(folder):
         active = b["phase"] in ("active", "light", "extra", "repeat")
         require(b["overlays"] == (b["bins"] if active else 0), label)
         require(b["arrow_blank"] == (b["cursors"] if b["phase"] == "active" else 0), label)
+        period = 10_000_000 // b["rate"]  # Relative intervals in 100 ns ticks.
+        late = [r for r in rows if r["move_100ns"] != "" and r["move_100ns"] > period]
+        require(len(late) == b["over_period"], (key, "over period"))
+        require(
+            sum(r["send_100ns"] > period for r in late) == b["over_period_and_long_send"],
+            (key, "over period in both measurements"),
+        )
         for column, prefix in [
             ("send_100ns", "send"),
             ("ping_100ns", "ping"),
@@ -52,6 +59,40 @@ def summarize(folder):
         lag = [r["move_100ns"] / 10 for r in rows if r["move_100ns"] != ""]
         summary[phase] = (len(rows), len(lag), percentile(lag, 95), percentile(lag, 99))
     return summary
+
+
+def check_periods(folder):
+    totals = defaultdict(Counter)
+    by_trial = Counter()
+    for b in read(folder / "delivery.csv"):
+        group = b["phase"], b["rate"]
+        totals[group].update(
+            target=b["target"],
+            sent=b["sent"],
+            received=b["received"],
+            late=b["over_period"],
+            both=b["over_period_and_long_send"],
+        )
+        if group == ("active", 1000):
+            by_trial[b["run"]] += b["over_period"]
+    require(by_trial == {"A": 357, "B": 188, "C": 269}, "late moves by trial")
+    for group, expected in {
+        ("active", 125): (500, 500, 500, 0, 0),
+        ("active", 500): (2000, 2000, 1993, 0, 0),
+        ("before", 1000): (12000, 11996, 11994, 2, 1),
+        ("read", 1000): (4000, 3998, 3995, 1, 0),
+        ("active", 1000): (12000, 11966, 11690, 814, 46),
+        ("light", 1000): (8000, 7950, 7696, 645, 37),
+        ("after", 1000): (12000, 11992, 11987, 5, 2),
+    }.items():
+        c = totals[group]
+        values = tuple(c[k] for k in ("target", "sent", "received", "late", "both"))
+        require(values == expected, group)
+        print(
+            f"{group[1]}/s {group[0]} | unsent {c['target'] - c['sent']} | "
+            f"unmatched {c['sent'] - c['received']} | over period {c['late']}/{c['received']} | "
+            f"also long send {c['both']}"
+        )
 
 
 def check_pointer(folder):
@@ -101,6 +142,7 @@ def check_pointer(folder):
 def recheck(folder):
     for phase, (sent, delivered, p95, p99) in summarize(folder).items():
         print(f"1000/s {phase} | {delivered}/{sent} distinct moves | p95 {p95} us | p99 {p99} us")
+    check_periods(folder)
     check_pointer(folder)
     idle = list(read(folder / "idle.csv"))
     windows = [r for r in idle if r["windows"] != ""]
@@ -127,11 +169,16 @@ def recheck(folder):
     )
     print("Turn end | overlays absent by -702 ms | one tracked helper alive at +45072 ms")
     runs = list(read(folder / "dispatch.csv"))
-    require(len(runs) == 16, "dispatch count")
-    for mode in ("pair", "guard", "frame", "split"):
+    order = ["pair", "guard", "frame", "split"]
+    require(
+        [(r["series"], r["round"], r["mode"]) for r in runs]
+        == [(s, i, m) for s in (1, 2, 3) for i, m in enumerate(order + order[::-1], 1)],
+        "dispatch order",
+    )
+    for mode in order:
         group = [r for r in runs if r["mode"] == mode]
         require(
-            len(group) == 4 and all(r["controls"] == 59 and r["release"] == 1 for r in group), mode
+            len(group) == 6 and all(r["controls"] == 59 and r["release"] == 1 for r in group), mode
         )
         require(all(0 < r["draws"] <= r["sent"] <= r["offered"] == 3000 for r in group), mode)
         require(
@@ -139,8 +186,10 @@ def recheck(folder):
             mode,
         )
         require(all(r["p95_us"] <= r["p99_us"] <= r["max_us"] for r in group), mode)
+        require(all((r["max_us"] >= 1000) == (r["wait_ge_1ms"] > 0) for r in group), mode)
         print(
             mode,
+            f"p95 {min(r['p95_us'] for r in group)}-{max(r['p95_us'] for r in group)} us",
             {
                 key: sum(r[key] for r in group)
                 for key in (
